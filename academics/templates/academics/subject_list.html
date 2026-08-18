@@ -1,0 +1,101 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}Subjects · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb"><span>Academic Structure</span><span class="sep">/</span><span class="current">Subjects</span></div>
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">Subject Management</h1>
+      <p class="page-desc">Search, filter and maintain the subject catalogue.</p>
+    </div>
+    <a href="{% url 'academics:subject_add' %}" class="btn btn-primary">{% icon 'plus' %} Add Subject</a>
+  </div>
+  <div class="title-rule"></div>
+  <div class="title-rule"></div>
+</div>
+
+<form method="get" class="toolbar">
+  <div class="search-box">
+    {% icon 'search' 16 %}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by code or name…">
+  </div>
+  <select name="department" class="filter-select" onchange="this.form.submit()">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+      <option value="{{ d.pk }}" {% if selected_department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }}</option>
+    {% endfor %}
+  </select>
+  <select name="semester" class="filter-select" onchange="this.form.submit()">
+    <option value="">All Semesters</option>
+    {% for n in "12345678" %}
+      <option value="{{ n }}" {% if selected_semester == n %}selected{% endif %}>Semester {{ n }}</option>
+    {% endfor %}
+  </select>
+  <select name="year" class="filter-select" onchange="this.form.submit()">
+    <option value="">All Academic Years</option>
+    {% for y in years %}
+      <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary">Search</button>
+</form>
+
+<div class="table-wrap">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:12%"><a href="?{% url_replace sort='code' dir=dir_next_code %}">Code {% icon 'chevrons-updown' 13 %}</a></th>
+          <th><a href="?{% url_replace sort='name' dir=dir_next_name %}">Subject Name {% icon 'chevrons-updown' 13 %}</a></th>
+          <th style="width:9%">Dept.</th>
+          <th style="width:9%"><a href="?{% url_replace sort='semester' dir=dir_next_sem %}">Sem. {% icon 'chevrons-updown' 13 %}</a></th>
+          <th style="width:10%"><a href="?{% url_replace sort='credits' dir=dir_next_credits %}">Credits {% icon 'chevrons-updown' 13 %}</a></th>
+          <th style="width:17%">Professors</th>
+          <th style="width:10%">Status</th>
+          <th style="width:12%">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in subjects %}
+        <tr>
+          <td class="code-cell">{{ s.code }}</td>
+          <td>{{ s.name }}</td>
+          <td style="color:#7A8296">{{ s.department.code }}</td>
+          <td class="mono">{{ s.semester.number }}</td>
+          <td class="mono">{{ s.credits }}</td>
+          <td>
+            {% with profs=s.professors.all %}
+              {% if profs %}
+                <span style="font-size:12px;color:var(--ink-500)">{% for p in profs %}{{ p.name|cut:"Dr. " }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+              {% else %}
+                <span class="badge badge-danger">Unassigned</span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td><span class="badge {{ s.status|badge_tone }}">{{ s.status }}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="btn-icon" title="View" href="{% url 'academics:subject_detail' s.pk %}">{% icon 'eye' %}</a>
+              <a class="btn-icon" title="Edit" href="{% url 'academics:subject_edit' s.pk %}">{% icon 'edit' %}</a>
+              <a class="btn-icon danger" title="Delete" href="{% url 'academics:subject_delete' s.pk %}">{% icon 'trash' %}</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">
+          <div class="empty-state">
+            <div class="icon-wrap">{% icon 'book' 20 %}</div>
+            <h4>No subjects match your filters</h4>
+            <p>Try clearing search or filters.</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'academics/_pagination.html' %}
+</div>
+
+{% endblock %}

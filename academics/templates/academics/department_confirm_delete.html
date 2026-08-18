@@ -1,0 +1,29 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}Delete Department · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <span>Academic Structure</span><span class="sep">/</span>
+  <a href="{% url 'academics:department_list' %}">Departments</a><span class="sep">/</span>
+  <span class="current">Delete</span>
+</div>
+
+<div class="card card-pad" style="max-width:440px;margin-top:24px">
+  <div style="width:44px;height:44px;border-radius:999px;background:#FFF1F2;display:flex;align-items:center;justify-content:center;color:#E11D48">
+    {% icon 'alert-triangle' 20 %}
+  </div>
+  <h3 class="font-display" style="margin:16px 0 0;font-size:18px;font-weight:600;color:var(--ink-900)">Delete department?</h3>
+  <p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink-500)">
+    “{{ object.name }}” and its association with semesters will be removed. This cannot be undone.
+  </p>
+  <form method="post" style="margin-top:20px">
+    {% csrf_token %}
+    <div class="form-actions" style="border-top:none;padding-top:0;justify-content:flex-end">
+      <a href="{% url 'academics:department_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-danger">{% icon 'trash' 16 %} Delete</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Semester · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <span>Academic Structure</span><span class="sep">/</span>
+  <a href="{% url 'academics:semester_list' %}">Semesters</a><span class="sep">/</span>
+  <span class="current">{% if object %}Edit{% else %}Add{% endif %}</span>
+</div>
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">{% if object %}Edit Semester{% else %}Add Semester{% endif %}</h1>
+      <p class="page-desc">Link a semester to its department and academic year.</p>
+    </div>
+  </div>
+  <div class="title-rule"></div>
+  <div class="title-rule"></div>
+</div>
+
+<div class="card card-pad" style="max-width:640px">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endif %}
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Department <span class="req">*</span></label>
+        {{ form.department }}
+        {% for error in form.department.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        <label class="field-label">Semester Number <span class="req">*</span></label>
+        {{ form.number }}
+        {% for error in form.number.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Academic Year <span class="req">*</span></label>
+        {{ form.academic_year }}
+        {% for error in form.academic_year.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        <label class="field-label">Status <span class="req">*</span></label>
+        {{ form.status }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a href="{% url 'academics:semester_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Semester</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

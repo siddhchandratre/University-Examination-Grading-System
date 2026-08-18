@@ -1,0 +1,132 @@
+{% load static academics_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Examination & Grading System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'academics/css/style.css' %}">
+</head>
+<body>
+  {% with url_name=request.resolver_match.url_name %}
+  <div class="app-shell">
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="seal light"><span>EG</span></div>
+        <div class="brand">Examination &amp;<br>Grading System</div>
+        <button class="sidebar-close" id="sidebarClose">{% icon 'x' 18 %}</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <a href="{% url 'academics:dashboard' %}" class="nav-item {% if url_name == 'dashboard' %}active{% endif %}">
+            {% icon 'dashboard' %} <span>Dashboard</span>
+            {% if url_name == 'dashboard' %}<span class="dot"></span>{% endif %}
+          </a>
+        </div>
+
+        <p class="nav-section-label">Academic Structure</p>
+        <div>
+          <a href="{% url 'academics:department_list' %}" class="nav-item {% if url_name|starts_with:'department' %}active{% endif %}">
+            {% icon 'building' %} <span>Departments</span>
+            {% if url_name|starts_with:'department' %}<span class="dot"></span>{% endif %}
+          </a>
+          <a href="{% url 'academics:semester_list' %}" class="nav-item {% if url_name|starts_with:'semester' %}active{% endif %}">
+            {% icon 'calendar' %} <span>Semesters</span>
+            {% if url_name|starts_with:'semester' %}<span class="dot"></span>{% endif %}
+          </a>
+          <a href="{% url 'academics:subject_list' %}" class="nav-item {% if url_name|starts_with:'subject' %}active{% endif %}">
+            {% icon 'book' %} <span>Subjects</span>
+            {% if url_name|starts_with:'subject' %}<span class="dot"></span>{% endif %}
+          </a>
+          <a href="{% url 'academics:professor_list' %}" class="nav-item {% if url_name|starts_with:'professor' %}active{% endif %}">
+            {% icon 'users' %} <span>Professors</span>
+            {% if url_name|starts_with:'professor' %}<span class="dot"></span>{% endif %}
+          </a>
+          <a href="{% url 'academics:assignment_list' %}" class="nav-item {% if url_name == 'assignment_list' or url_name == 'unassign' %}active{% endif %}">
+            {% icon 'link' %} <span>Professor Assignments</span>
+            {% if url_name == 'assignment_list' or url_name == 'unassign' %}<span class="dot"></span>{% endif %}
+          </a>
+        </div>
+
+        <p class="nav-section-label">Examination</p>
+        <div>
+          <span class="nav-item disabled">{% icon 'clipboard' %} <span>Exams</span><span class="soon-tag">Soon</span></span>
+          <span class="nav-item disabled">{% icon 'graduation' %} <span>Students</span><span class="soon-tag">Soon</span></span>
+          <span class="nav-item disabled">{% icon 'chart' %} <span>Marks</span><span class="soon-tag">Soon</span></span>
+          <span class="nav-item disabled">{% icon 'chart' %} <span>Results</span><span class="soon-tag">Soon</span></span>
+        </div>
+
+        <p class="nav-section-label">Reports</p>
+        <div>
+          <span class="nav-item disabled">{% icon 'chart' %} <span>Grade Reports</span><span class="soon-tag">Soon</span></span>
+          <span class="nav-item disabled">{% icon 'chart' %} <span>Examination Reports</span><span class="soon-tag">Soon</span></span>
+          <span class="nav-item disabled">{% icon 'chart' %} <span>Academic Reports</span><span class="soon-tag">Soon</span></span>
+        </div>
+
+        <p class="nav-section-label">System</p>
+        <div>
+          <a href="{% url 'academics:settings' %}" class="nav-item {% if url_name == 'settings' %}active{% endif %}">
+            {% icon 'settings' %} <span>Settings</span>
+            {% if url_name == 'settings' %}<span class="dot"></span>{% endif %}
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p style="margin:0">Academic Structure · V1</p>
+        <p style="margin:0">© 2026 University ERP</p>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn">{% icon 'menu' 20 %}</button>
+        <div class="topbar-brand">
+          <div class="seal"><span>EG</span></div>
+          <span>Examination &amp; Grading System</span>
+        </div>
+        <div class="profile-chip">
+          <div class="profile-avatar">RA</div>
+          <div class="profile-meta">
+            <div><strong>Registrar Admin</strong></div>
+            <div><small>Academic Office</small></div>
+          </div>
+          {% icon 'chevron-down' 14 %}
+        </div>
+      </header>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% endwith %}
+
+  <div class="toast-stack" id="toastStack">
+    {% for message in messages %}
+      <div class="toast {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+        {% if message.tags == 'error' %}{% icon 'x-circle' 18 %}{% else %}{% icon 'check-circle' 18 %}{% endif %}
+        <p>{{ message }}</p>
+        <button onclick="this.parentElement.remove()">{% icon 'x' 14 %}</button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('menuBtn')?.addEventListener('click', () => { sidebar.classList.add('open'); backdrop.classList.add('open'); });
+    document.getElementById('sidebarClose')?.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+    backdrop?.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+
+    // auto-dismiss toasts
+    document.querySelectorAll('.toast').forEach((t) => {
+      setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3800);
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

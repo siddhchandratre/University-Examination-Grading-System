@@ -1,0 +1,89 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}Dashboard · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb"><span>Examination &amp; Grading System</span><span class="sep">/</span><span class="current">Dashboard</span></div>
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">Administrator Dashboard</h1>
+      <p class="page-desc">Academic overview for AY {{ academic_year }} · Root campus</p>
+    </div>
+  </div>
+  <div class="title-rule"></div>
+  <div class="title-rule"></div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="top">
+      <div><p class="label">Total Departments</p><p class="value">{{ department_count }}</p></div>
+      <div class="stat-icon" style="background:#1E4FA3">{% icon 'building' 19 %}</div>
+    </div>
+    <div class="ledger"></div>
+  </div>
+  <div class="stat-card">
+    <div class="top">
+      <div><p class="label">Total Semesters</p><p class="value">{{ semester_count }}</p></div>
+      <div class="stat-icon" style="background:#B8862B">{% icon 'calendar' 19 %}</div>
+    </div>
+    <div class="ledger"></div>
+  </div>
+  <div class="stat-card">
+    <div class="top">
+      <div><p class="label">Total Subjects</p><p class="value">{{ subject_count }}</p></div>
+      <div class="stat-icon" style="background:#2B5FC2">{% icon 'book' 19 %}</div>
+    </div>
+    <div class="ledger"></div>
+  </div>
+  <div class="stat-card">
+    <div class="top">
+      <div><p class="label">Total Professors</p><p class="value">{{ professor_count }}</p></div>
+      <div class="stat-icon" style="background:#3A4257">{% icon 'users' 19 %}</div>
+    </div>
+    <div class="ledger"></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px" class="dash-grid">
+  <style>
+    @media (min-width: 1024px) { .dash-grid { grid-template-columns: 1fr 2fr !important; } }
+  </style>
+
+  <div class="card card-pad">
+    <p class="label" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-400)">Active Academic Year</p>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+      <div style="width:40px;height:40px;border-radius:10px;background:#0B1B36;display:flex;align-items:center;justify-content:center;color:#B8862B">
+        {% icon 'landmark' 18 %}
+      </div>
+      <div>
+        <p class="font-display" style="margin:0;font-size:20px;font-weight:600;color:var(--ink-900)">{{ academic_year }}</p>
+        <p style="margin:0;font-size:12px;color:var(--ink-400)">Odd &amp; even semesters in session</p>
+      </div>
+    </div>
+    <div class="overview-strip">
+      <div><p class="n">{{ department_count }}</p><p class="l">Departments</p></div>
+      <div><p class="n">{{ semester_count }}</p><p class="l">Semesters</p></div>
+      <div><p class="n">{{ subject_count }}</p><p class="l">Subjects</p></div>
+      <div><p class="n">{{ professor_count }}</p><p class="l">Professors</p></div>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <p style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-400);margin:0 0 8px">Recent Academic Updates</p>
+    <ul style="list-style:none;margin:0;padding:0">
+      {% for u in recent_updates %}
+        <li style="display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line-soft)">
+          <span style="margin-top:6px;width:8px;height:8px;flex:none;border-radius:999px;background:{% if u.kind == 'add' %}#1E4FA3{% elif u.kind == 'assign' %}#B8862B{% elif u.kind == 'status' %}#059669{% else %}#8993A6{% endif %}"></span>
+          <div>
+            <p style="margin:0;font-size:13.5px;color:#26304A">{{ u.text }}</p>
+            <p style="margin:2px 0 0;font-size:11.5px;color:var(--ink-300)">{{ u.time }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% endblock %}

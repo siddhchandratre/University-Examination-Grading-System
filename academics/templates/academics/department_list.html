@@ -1,0 +1,72 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}Departments · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb"><span>Academic Structure</span><span class="sep">/</span><span class="current">Departments</span></div>
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">Department Management</h1>
+      <p class="page-desc">Academic departments offered across the institution.</p>
+    </div>
+    <a href="{% url 'academics:department_add' %}" class="btn btn-primary">{% icon 'plus' %} Add Department</a>
+  </div>
+  <div class="title-rule"></div>
+  <div class="title-rule"></div>
+</div>
+
+<div class="toolbar">
+  <form method="get" class="search-box">
+    {% icon 'search' 16 %}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search departments…" onchange="this.form.submit()">
+  </form>
+</div>
+
+<div class="table-wrap">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:12%">Code</th>
+          <th>Department Name</th>
+          <th style="width:11%">Semesters</th>
+          <th style="width:11%">Subjects</th>
+          <th style="width:12%">Professors</th>
+          <th style="width:11%">Status</th>
+          <th style="width:16%">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in departments %}
+        <tr>
+          <td><span class="code-cell">{{ d.code }}</span></td>
+          <td>{{ d.name }}</td>
+          <td class="mono">{{ d.semester_count }}</td>
+          <td class="mono">{{ d.subject_count }}</td>
+          <td class="mono">{{ d.professor_count }}</td>
+          <td><span class="badge {{ d.status|badge_tone }}">{{ d.status }}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="btn-icon" title="View" href="{% url 'academics:department_detail' d.pk %}">{% icon 'eye' %}</a>
+              <a class="btn-icon" title="Edit" href="{% url 'academics:department_edit' d.pk %}">{% icon 'edit' %}</a>
+              <a class="btn-icon danger" title="Delete" href="{% url 'academics:department_delete' d.pk %}">{% icon 'trash' %}</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="icon-wrap">{% icon 'building' 20 %}</div>
+            <h4>No departments found</h4>
+            <p>Try a different search or add a new department.</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'academics/_pagination.html' %}
+</div>
+
+{% endblock %}

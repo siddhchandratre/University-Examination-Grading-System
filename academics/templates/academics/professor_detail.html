@@ -1,0 +1,40 @@
+{% extends 'academics/base.html' %}
+{% load academics_extras %}
+{% block title %}{{ professor.name }} · Examination & Grading System{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <span>Academic Structure</span><span class="sep">/</span>
+  <a href="{% url 'academics:professor_list' %}">Professors</a><span class="sep">/</span>
+  <span class="current">{{ professor.employee_id }}</span>
+</div>
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">{{ professor.name }}</h1>
+      <p class="page-desc">{{ professor.designation }}</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="{% url 'academics:professor_edit' professor.pk %}" class="btn btn-secondary">{% icon 'edit' 16 %} Edit</a>
+      <a href="{% url 'academics:professor_list' %}" class="btn btn-primary">Back to list</a>
+    </div>
+  </div>
+  <div class="title-rule"></div>
+  <div class="title-rule"></div>
+</div>
+
+<div class="card card-pad" style="max-width:640px">
+  <div class="detail-grid">
+    <div class="detail-cell"><p class="k">Employee ID</p><p class="v mono" style="font-family:'JetBrains Mono',monospace">{{ professor.employee_id }}</p></div>
+    <div class="detail-cell"><p class="k">Status</p><p class="v"><span class="badge {{ professor.status|badge_tone }}">{{ professor.status }}</span></p></div>
+    <div class="detail-cell full"><p class="k">Email</p><p class="v">{{ professor.email }}</p></div>
+    <div class="detail-cell full">
+      <p class="k">Assigned Subjects</p>
+      <p class="v">
+        {% for s in professor.subjects.all %}{{ s.code }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}
+      </p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
